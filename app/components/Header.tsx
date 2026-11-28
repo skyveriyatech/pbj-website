@@ -66,6 +66,7 @@ export default function Header() {
     { href: "/about", label: "About", description: "Biography & Philosophy" },
     { href: "/works", label: "Works", description: "Selected Paintings & Series" },
     { href: "/media", label: "Media", description: "Press, Reviews & Features" },
+    { href: "/blog-page", label: "Blog", description: "Essays, Notes & Studio Journal" },
     { href: "/contact", label: "Contact", description: "Studio Visits & Enquiries" }
   ];
 

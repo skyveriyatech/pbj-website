@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     qualities: [75, 95],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "veteran-lightsalmon-tiger-11.hostingersite.com",
+      },
+    ],
   },
   turbopack: {
     rules: {
