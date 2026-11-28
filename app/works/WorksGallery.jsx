@@ -6,7 +6,12 @@ import WorksCard from "./WorksCard";
 import WorksLightbox from "./WorksLightbox";
 import WorksEnquiryModal from "./WorksEnquiryModal";
 
-export default function WorksGallery() {
+export default function WorksGallery({
+  wpHeadline,
+  wpSubtitle,
+  wpEnquiryText,
+  wpExhibitions,
+}) {
   const [selectedArtworkIndex, setSelectedArtworkIndex] = useState(null);
   const [lightboxTrigger, setLightboxTrigger] = useState(null);
   const [enquiryArtwork, setEnquiryArtwork] = useState(null);
@@ -55,7 +60,7 @@ export default function WorksGallery() {
           style={{ fontFamily: '"Hoefler Text", "Baskerville", "Georgia", serif' }}
           className="works-page-title text-3xl sm:text-4xl md:text-5xl font-bold text-[#1B2A49] tracking-tight leading-[1.15] text-left"
         >
-          Works
+          {wpHeadline || "Works"}
         </h1>
 
         <p className="font-serif italic text-base sm:text-lg text-[#38435C] max-w-3xl mt-2 leading-relaxed text-left">
@@ -90,7 +95,7 @@ export default function WorksGallery() {
           Enquire About Works
         </h2>
         <p className="font-serif italic text-base sm:text-lg text-[#38435C] mt-2 text-left">
-          For further information on the portfolio and pricing, contact the studio.
+          {wpEnquiryText || "For further information on the portfolio and pricing, contact the studio."}
         </p>
         <div className="mt-3 sm:mt-4 text-left">
           <a

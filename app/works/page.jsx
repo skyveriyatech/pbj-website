@@ -1,22 +1,11 @@
+import React, { Suspense } from "react";
 import WorksGallery from "./WorksGallery";
+import { fetchWpPage, fetchWpPostsByCategory } from "@/lib/wordpress";
 
 export const metadata = {
   title: "Selected Works | Prakash Bal Joshi",
   description:
-    "Original abstract paintings in oil and acrylic by Indian contemporary artist Prakash Bal Joshi. Curated catalogue exploring abstraction, nature, artificial intelligence, and river metaphors.",
-  keywords: [
-    "Prakash Bal Joshi paintings",
-    "Indian contemporary artist",
-    "Indian abstract artist",
-    "Contemporary abstract painter India",
-    "Mumbai-based artist",
-    "Original abstract paintings India",
-    "Buy original paintings by Prakash Bal Joshi",
-    "Contemporary Indian art for collectors",
-    "Abstract art on artificial intelligence",
-    "Consciousness in contemporary art",
-    "River-inspired paintings"
-  ],
+    "Original abstract paintings in oil and acrylic by Indian contemporary artist Prakash Bal Joshi.",
   openGraph: {
     title: "Selected Works | Prakash Bal Joshi",
     description:
@@ -24,13 +13,31 @@ export const metadata = {
     images: [
       {
         url: "/artworks/pbj/pbj-abstraction-316-2026.jpg",
-        alt: "PBJ Abstraction 316 by Prakash Bal Joshi"
-      }
-    ]
-  }
+        alt: "PBJ Abstraction 316 by Prakash Bal Joshi",
+      },
+    ],
+  },
 };
 
-export default function WorksPage() {
-  return <WorksGallery />;
+async function WorksDataLoader() {
+  const [worksWpPage, exhibitionsCategory] = await Promise.all([
+    fetchWpPage("works"),
+    fetchWpPostsByCategory("exhibitions", 10),
+  ]);
+  return (
+    <WorksGallery
+      wpHeadline={worksWpPage?.title}
+      wpSubtitle={worksWpPage?.paragraphs?.[0]}
+      wpEnquiryText={worksWpPage?.paragraphs?.[1]}
+      wpExhibitions={exhibitionsCategory}
+    />
+  );
 }
 
+export default function WorksPage() {
+  return (
+    <Suspense fallback={<WorksGallery />}>
+      <WorksDataLoader />
+    </Suspense>
+  );
+}

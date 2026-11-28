@@ -172,7 +172,22 @@ function ArchiveSection({
   );
 }
 
-export default function AboutClient() {
+interface AboutClientProps {
+  wpBiography?: string[];
+  wpPortraitUrl?: string;
+  wpPortraitAlt?: string;
+}
+
+export default function AboutClient({
+  wpBiography,
+  wpPortraitUrl,
+  wpPortraitAlt,
+}: AboutClientProps = {}) {
+  const biographyParagraphs =
+    wpBiography && wpBiography.length > 0 ? wpBiography : aboutBiography;
+  const portraitSrc = wpPortraitUrl || "/artworks/artist-portrait.jpg";
+  const portraitAlt = wpPortraitAlt || "Prakash Bal Joshi";
+
   const soloGroups = groupByYear(soloExhibitions);
   const groupGroups = groupByYear(groupExhibitions);
   const charityGroups = groupByYear(charityEvents);
@@ -219,8 +234,8 @@ export default function AboutClient() {
         <div className="relative w-full max-w-[480px] flex flex-col items-center">
           <div className="w-full flex justify-center">
             <Image
-              src="/artworks/artist-portrait.jpg"
-              alt="Prakash Bal Joshi"
+              src={portraitSrc}
+              alt={portraitAlt}
               width={1024}
               height={687}
               priority
@@ -238,7 +253,7 @@ export default function AboutClient() {
           Biography of Prakash Bal Joshi
         </h2>
         <div className="w-full space-y-6 font-serif text-base sm:text-lg text-[#38435C] font-normal leading-relaxed text-left">
-          {aboutBiography.map((paragraph, idx) => (
+          {biographyParagraphs.map((paragraph, idx) => (
             <p key={idx} className="font-normal text-[#38435C] w-full">
               {renderWithYearFont(paragraph)}
             </p>

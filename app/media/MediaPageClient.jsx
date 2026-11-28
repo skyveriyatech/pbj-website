@@ -20,7 +20,11 @@ const TABS = [
   { id: "books", label: "Books" },
 ];
 
-export default function MediaPageClient() {
+export default function MediaPageClient({
+  wpHeadline,
+  wpIntro,
+  wpStudioNotes,
+} = {}) {
   const [activeTab, setActiveTab] = useState("features");
   const [visibleCount, setVisibleCount] = useState(9);
 
@@ -84,7 +88,7 @@ export default function MediaPageClient() {
             style={{ fontFamily: '"Hoefler Text", "Baskerville", "Georgia", serif' }}
             className="media-page-title text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1B2A49] tracking-tight leading-[1.15] text-left"
           >
-            Media &amp; Archive
+            {wpHeadline || "Media & Archive"}
           </h1>
         </div>
 

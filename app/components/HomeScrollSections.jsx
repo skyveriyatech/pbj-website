@@ -7,24 +7,39 @@ import { ArrowUpRight } from "lucide-react";
 import { artistData } from "@/data/artist";
 import FlyThrough from "./FlyThrough";
 
-export default function HomeScrollSections({ onOpenArtwork }) {
+export default function HomeScrollSections({
+  onOpenArtwork,
+  homeWpPage = null,
+  contactDetails = null,
+}) {
   useScrollSectionsMotion();
+
+  const bioParagraphs =
+    homeWpPage?.paragraphs?.length > 0 ? homeWpPage.paragraphs : null;
+  const aboutLabel = homeWpPage?.title || "PRĀKASH BĀL JOSHI";
+  const contactEmail = contactDetails?.email || artistData.contact.email;
 
   return (
     <div className="scroll-story">
       {/* Editorial About Section */}
       <section className="story-about" aria-labelledby="story-about-title">
-        <h1 id="story-about-title" className="story-label">PRĀKASH BĀL JOSHI</h1>
+        <h1 id="story-about-title" className="story-label">{aboutLabel}</h1>
         <div className="story-bio text-center" data-scroll-reveal>
-          <p>
-            Prakash Bal Joshi is a self-taught artist from Mumbai, born in 1951. His work explores the transience of nature, the psychological complexity of human experience, and the contradictions of a rapidly changing society.
-          </p>
-          <p>
-            The mythological River Saraswati, which he treats as both a literal presence and a metaphor for the passage of time, recurs frequently in his work. In his own words, “I want my work to invite reflection rather than prescribe an answer—to reveal something familiar, yet make us look at it differently.”
-          </p>
-          <p>
-            Alongside his art practice, he writes Marathi short fiction and political commentary as a columnist.
-          </p>
+          {bioParagraphs ? (
+            bioParagraphs.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+          ) : (
+            <>
+              <p>
+                Prakash Bal Joshi is a self-taught artist from Mumbai, born in 1951. His work explores the transience of nature, the psychological complexity of human experience, and the contradictions of a rapidly changing society.
+              </p>
+              <p>
+                The mythological River Saraswati, which he treats as both a literal presence and a metaphor for the passage of time, recurs frequently in his work. In his own words, “I want my work to invite reflection rather than prescribe an answer—to reveal something familiar, yet make us look at it differently.”
+              </p>
+              <p>
+                Alongside his art practice, he writes Marathi short fiction and political commentary as a columnist.
+              </p>
+            </>
+          )}
         </div>
       </section>
 
@@ -53,7 +68,7 @@ export default function HomeScrollSections({ onOpenArtwork }) {
           Connect with the team
         </h2>
         <div className="flex flex-col items-center justify-center text-center w-full mx-auto" data-scroll-reveal>
-          <a href={`mailto:${artistData.contact.email}`} className="story-email inline-flex items-center justify-center mx-auto gap-2.5">{artistData.contact.email}<ArrowUpRight size={20} /></a>
+          <a href={`mailto:${contactEmail}`} className="story-email inline-flex items-center justify-center mx-auto gap-2.5">{contactEmail}<ArrowUpRight size={20} /></a>
           <p className="text-center mx-auto">Studio visits by appointment.</p>
         </div>
       </section>
