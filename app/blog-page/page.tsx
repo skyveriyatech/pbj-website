@@ -62,7 +62,7 @@ function stripHtml(html: string): string {
 }
 
 async function WordPressLiveFeed() {
-  const apiUrl = process.env.NEXT_PUBLIC_WORDPRESS_API_URL?.replace(/\/+$/, "");
+  const apiUrl = process.env.WORDPRESS_API_URL?.replace(/\/+$/, "");
 
   if (!apiUrl) {
     return (
@@ -71,7 +71,7 @@ async function WordPressLiveFeed() {
         <div>
           <h2 className="text-lg font-bold">Missing Environment Variable</h2>
           <p className="text-sm text-[#38435C] mt-1">
-            <code>NEXT_PUBLIC_WORDPRESS_API_URL</code> is not set in <code>.env</code> or Vercel environment variables.
+            <code>WORDPRESS_API_URL</code> is not set in <code>.env</code> or Vercel environment variables.
           </p>
         </div>
       </div>

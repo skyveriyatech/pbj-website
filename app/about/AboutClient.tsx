@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   aboutBiography,
   soloExhibitions,
@@ -18,11 +19,22 @@ interface ArchiveSectionProps {
   idPrefix: string;
   title: string;
   yearGroups: YearGroup[];
+  initialVisibleCount?: number;
 }
 
 const YEAR_FONT_STYLE: React.CSSProperties = {
   fontFamily: '"Hoefler Text", "Baskerville", "Georgia", serif',
 };
+
+const SECTION_NAV = [
+  { id: "biography-section", label: "Biography" },
+  { id: "solo-exhibitions", label: "Solo Exhibitions" },
+  { id: "group-exhibitions", label: "Group Exhibitions" },
+  { id: "charity-auctions", label: "Charity & Auctions" },
+  { id: "awards-recognitions", label: "Awards" },
+  { id: "collections-section", label: "Collections" },
+  { id: "art-camps", label: "Art Camps" },
+];
 
 function renderWithYearFont(text: string): React.ReactNode {
   if (!text) return text;
@@ -64,29 +76,46 @@ function renderWithYearFont(text: string): React.ReactNode {
 function ArchiveSection({
   idPrefix,
   title,
-  yearGroups
+  yearGroups,
+  initialVisibleCount = 6
 }: ArchiveSectionProps) {
+  const [expanded, setExpanded] = useState(false);
+  const hasMore = yearGroups.length > initialVisibleCount;
+  const visibleGroups =
+    expanded || !hasMore ? yearGroups : yearGroups.slice(0, initialVisibleCount);
+  const remainingCount = yearGroups.length - initialVisibleCount;
+
   return (
-    <section aria-labelledby={`${idPrefix}-heading`} className="w-full pt-10 sm:pt-14">
-      {/* Section Header as plain text */}
-      <div className="mb-8 text-left">
+    <section
+      id={idPrefix}
+      aria-labelledby={`${idPrefix}-heading`}
+      className="w-full pt-12 sm:pt-16 scroll-mt-28 border-t border-[#1B2A49]/10"
+    >
+      {/* Section Header */}
+      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3 text-left">
         <h2
           id={`${idPrefix}-heading`}
           style={{ fontFamily: '"Hoefler Text", "Baskerville", "Georgia", serif' }}
-          className="text-[17px] sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-left whitespace-nowrap text-[#1B2A49]"
+          className="text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-left text-[#1B2A49]"
         >
           {title}
         </h2>
+        <span className="text-xs font-heading uppercase tracking-wider text-[#38435C]/70">
+          {yearGroups.length} {yearGroups.length === 1 ? "Year" : "Years"}
+        </span>
       </div>
 
-      {/* Year Groups List: Fully displayed by default */}
-      <div className="space-y-8 w-full">
-        {yearGroups.map((group) => (
-          <div key={group.year} className="w-full pb-6">
-            {/* Simple Year Heading */}
+      {/* Multi-Column Year Grid (UX: scannable columns instead of one long dump) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full items-stretch">
+        {visibleGroups.map((group) => (
+          <div
+            key={group.year}
+            className="flex flex-col p-5 sm:p-6 rounded-sm bg-white/70 border border-[#1B2A49]/12 shadow-[0_2px_10px_rgba(27,42,73,0.03)] text-left"
+          >
+            {/* Year Column Header */}
             <h3
               style={group.year > 0 ? YEAR_FONT_STYLE : undefined}
-              className="font-display text-2xl sm:text-3xl font-bold text-[#1B2A49] mb-4 text-left"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#1B2A49] pb-3 mb-4 border-b border-[#1B2A49]/10 text-left"
             >
               {group.year > 0 ? (
                 <span style={YEAR_FONT_STYLE} className="about-year">
@@ -97,12 +126,15 @@ function ArchiveSection({
               )}
             </h3>
 
-            {/* Complete Entries List */}
-            <ul className="space-y-3 font-serif text-base text-[#38435C] font-normal leading-relaxed text-left w-full">
+            {/* Entries for this Year */}
+            <ul className="space-y-3 font-serif text-sm sm:text-base text-[#38435C] font-normal leading-relaxed text-left w-full">
               {group.entries.map((entry, idx) => (
-                <li key={idx} className="flex items-start space-x-3 w-full">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#1B2A49]/40 mt-2.5 shrink-0" aria-hidden="true" />
-                  <span className="flex-1 font-serif text-base text-[#38435C] font-normal leading-relaxed text-left">
+                <li key={idx} className="flex items-start space-x-2.5 w-full">
+                  <span
+                    className="inline-block w-1.5 h-1.5 rounded-full bg-[#1B2A49]/40 mt-2 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 font-serif text-sm sm:text-base text-[#38435C] font-normal leading-relaxed text-left">
                     {renderWithYearFont(entry.text)}
                   </span>
                 </li>
@@ -111,6 +143,29 @@ function ArchiveSection({
           </div>
         ))}
       </div>
+
+      {/* Progressive Disclosure Toggle ("not in one go") */}
+      {hasMore && (
+        <div className="mt-8 flex justify-start">
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xs bg-white/85 hover:bg-white text-[#1B2A49] border border-[#1B2A49]/20 hover:border-[#1B2A49]/40 text-xs font-heading font-semibold uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+          >
+            {expanded ? (
+              <>
+                <span>Show Fewer Years</span>
+                <ChevronUp size={15} />
+              </>
+            ) : (
+              <>
+                <span>Show All {yearGroups.length} Years ({remainingCount} More)</span>
+                <ChevronDown size={15} />
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -122,12 +177,39 @@ export default function AboutClient() {
   const awardGroups = groupByYear(awardsAndRecognitions);
   const campGroups = groupByYear(artCampsAndWorkshops);
 
+  const handleSmoothJump = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div className="max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 py-8 lg:py-14 text-[#38435C] w-full">
       {/* Screen-reader accessible H1 for SEO */}
       <h1 className="sr-only">About Prakash Bal Joshi</h1>
 
-      {/* 2. CENTRED ARTIST PHOTOGRAPH (Independent wrapper) */}
+      {/* 1. SMOOTH-SCROLLING SECTION NAVIGATION */}
+      <nav
+        aria-label="About Sections"
+        className="sticky top-[76px] lg:top-[96px] z-20 mb-10 py-3 px-4 rounded-sm bg-[#E9ECEF]/95 backdrop-blur-md border border-[#1B2A49]/12 shadow-xs overflow-x-auto"
+      >
+        <div className="flex items-center gap-2 sm:gap-3 min-w-max">
+          {SECTION_NAV.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => handleSmoothJump(e, item.id)}
+              className="px-3 py-1.5 rounded-xs text-xs font-heading font-semibold uppercase tracking-wider text-[#38435C] hover:text-[#1B2A49] hover:bg-white/80 transition-colors whitespace-nowrap"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      {/* 2. CENTRED ARTIST PHOTOGRAPH */}
       <figure className="w-full flex flex-col items-center justify-center mb-10 sm:mb-14">
         <div className="relative w-full max-w-[480px] flex flex-col items-center">
           <div className="w-full flex justify-center">
@@ -145,8 +227,8 @@ export default function AboutClient() {
         </div>
       </figure>
 
-      {/* 3. BIOGRAPHY SECTION: Full width, left-aligned, regular font-weight: 400 */}
-      <article aria-labelledby="biography-heading" className="w-full">
+      {/* 3. BIOGRAPHY SECTION */}
+      <article id="biography-section" aria-labelledby="biography-heading" className="w-full scroll-mt-28 pb-12">
         <h2 id="biography-heading" className="sr-only">
           Biography of Prakash Bal Joshi
         </h2>
@@ -188,22 +270,26 @@ export default function AboutClient() {
       />
 
       {/* 8. COLLECTIONS */}
-      <section aria-labelledby="collections-heading" className="w-full pt-10 sm:pt-14">
+      <section
+        id="collections-section"
+        aria-labelledby="collections-heading"
+        className="w-full pt-12 sm:pt-16 scroll-mt-28 border-t border-[#1B2A49]/10"
+      >
         <div className="mb-8 text-left">
           <h2
             id="collections-heading"
             style={{ fontFamily: '"Hoefler Text", "Baskerville", "Georgia", serif' }}
-            className="text-[17px] sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-left whitespace-nowrap text-[#1B2A49]"
+            className="text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-left whitespace-nowrap text-[#1B2A49]"
           >
             Collections
           </h2>
         </div>
 
-        <ul className="space-y-3 font-serif text-base text-[#38435C] font-normal leading-relaxed text-left w-full">
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 font-serif text-base text-[#38435C] font-normal leading-relaxed text-left w-full">
           {collections.map((col, idx) => (
             <li
               key={idx}
-              className="flex items-start space-x-3 w-full text-left"
+              className="flex items-start space-x-3 p-4 rounded-sm bg-white/70 border border-[#1B2A49]/12 w-full text-left"
             >
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#1B2A49]/40 mt-2.5 shrink-0" aria-hidden="true" />
               <span className="flex-1 font-serif text-base text-[#38435C] font-normal leading-relaxed text-left">
