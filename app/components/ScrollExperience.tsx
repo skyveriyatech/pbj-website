@@ -4,6 +4,12 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
+declare global {
+  interface Window {
+    __lenis?: Lenis;
+  }
+}
+
 export default function ScrollExperience() {
   const pathname = usePathname();
 
@@ -24,6 +30,7 @@ export default function ScrollExperience() {
         anchors: { offset: -120 },
         prevent: (node) => !!node.closest('[role="dialog"], [data-lenis-prevent]'),
       });
+      window.__lenis = lenis;
       const syncLock = () => {
         if (document.body.style.overflow === "hidden") lenis.stop();
         else lenis.start();
@@ -32,7 +39,11 @@ export default function ScrollExperience() {
       bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["style"] });
       syncLock();
 
-      dispose = () => { lenis.destroy(); bodyObserver.disconnect(); };
+      dispose = () => {
+        if (window.__lenis === lenis) delete window.__lenis;
+        lenis.destroy();
+        bodyObserver.disconnect();
+      };
     };
     setup();
     reduced.addEventListener("change", setup);

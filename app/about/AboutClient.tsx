@@ -105,28 +105,30 @@ function ArchiveSection({
         </span>
       </div>
 
-      {/* Multi-Column Year Grid (UX: scannable columns instead of one long dump) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full items-stretch">
+      {/* Two-Column Editorial Year Layout (Year column on left, entries on right) */}
+      <div className="w-full divide-y divide-[#1B2A49]/10 rounded-sm bg-white/65 border border-[#1B2A49]/12 shadow-[0_2px_12px_rgba(27,42,73,0.03)] px-5 sm:px-8">
         {visibleGroups.map((group) => (
           <div
             key={group.year}
-            className="flex flex-col p-5 sm:p-6 rounded-sm bg-white/70 border border-[#1B2A49]/12 shadow-[0_2px_10px_rgba(27,42,73,0.03)] text-left"
+            className="grid grid-cols-1 sm:grid-cols-[115px_1fr] md:grid-cols-[145px_1fr] gap-3 sm:gap-8 py-6 sm:py-7 text-left"
           >
-            {/* Year Column Header */}
-            <h3
-              style={group.year > 0 ? YEAR_FONT_STYLE : undefined}
-              className="font-display text-2xl sm:text-3xl font-bold text-[#1B2A49] pb-3 mb-4 border-b border-[#1B2A49]/10 text-left"
-            >
-              {group.year > 0 ? (
-                <span style={YEAR_FONT_STYLE} className="about-year">
-                  {group.year}
-                </span>
-              ) : (
-                "Undated"
-              )}
-            </h3>
+            {/* Year Column */}
+            <div className="sm:sticky sm:top-40 self-start">
+              <h3
+                style={group.year > 0 ? YEAR_FONT_STYLE : undefined}
+                className="font-display text-2xl sm:text-3xl font-bold text-[#1B2A49] tracking-tight leading-none text-left"
+              >
+                {group.year > 0 ? (
+                  <span style={YEAR_FONT_STYLE} className="about-year">
+                    {group.year}
+                  </span>
+                ) : (
+                  "Undated"
+                )}
+              </h3>
+            </div>
 
-            {/* Entries for this Year */}
+            {/* Entries Column */}
             <ul className="space-y-3 font-serif text-sm sm:text-base text-[#38435C] font-normal leading-relaxed text-left w-full">
               {group.entries.map((entry, idx) => (
                 <li key={idx} className="flex items-start space-x-2.5 w-full">
@@ -180,7 +182,10 @@ export default function AboutClient() {
   const handleSmoothJump = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     e.preventDefault();
     const el = document.getElementById(targetId);
-    if (el) {
+    if (!el) return;
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { offset: -120, duration: 1.1 });
+    } else {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };

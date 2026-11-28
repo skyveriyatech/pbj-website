@@ -32,7 +32,7 @@ body {
   /* 18px base */
   line-height: 1.65;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Headings: color applied only to heading tags, NOT .font-heading utility */
@@ -2653,4 +2653,108 @@ article h3[lang],
 /* About Page Year Typography */
 .about-year {
   font-family: "Hoefler Text", "Baskerville", "Georgia", serif !important;
+}
+
+/* Studio Journal / Blog Detail Editorial Prose */
+.journal-prose {
+  font-family: var(--font-body);
+  color: var(--text-body);
+  font-size: 1.09375rem;
+  line-height: 1.85;
+}
+
+@media (min-width: 640px) {
+  .journal-prose {
+    font-size: 1.15625rem;
+    line-height: 1.9;
+  }
+}
+
+.journal-prose > * + * {
+  margin-top: 1.35em;
+}
+
+.journal-prose p {
+  color: var(--text-body);
+}
+
+.journal-prose h2,
+.journal-prose h3,
+.journal-prose h4 {
+  font-family: "Hoefler Text", "Baskerville", "Georgia", serif;
+  color: var(--text-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin-top: 2em;
+  margin-bottom: 0.65em;
+}
+
+.journal-prose h2 {
+  font-size: 1.6rem;
+}
+
+.journal-prose h3 {
+  font-size: 1.3rem;
+}
+
+.journal-prose blockquote {
+  margin: 1.8em 0;
+  padding: 1.1rem 1.4rem;
+  border-left: 3px solid #C5A880;
+  background-color: rgba(255, 255, 255, 0.65);
+  font-style: italic;
+  color: #1B2A49;
+  border-radius: 0 2px 2px 0;
+}
+
+.journal-prose ul,
+.journal-prose ol {
+  padding-left: 1.5rem;
+  margin: 1.25em 0;
+}
+
+.journal-prose ul {
+  list-style-type: disc;
+}
+
+.journal-prose ol {
+  list-style-type: decimal;
+}
+
+.journal-prose li + li {
+  margin-top: 0.5em;
+}
+
+.journal-prose a {
+  color: #1B2A49;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(27, 42, 73, 0.35);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.journal-prose a:hover {
+  text-decoration-color: #1B2A49;
+}
+
+.journal-prose figure,
+.journal-prose img {
+  margin: 2em auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.journal-prose img {
+  border: 1px solid rgba(27, 42, 73, 0.1);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.journal-prose figcaption {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: rgba(56, 67, 92, 0.8);
 }
